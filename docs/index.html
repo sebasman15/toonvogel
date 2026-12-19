@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toonvogel</title>
+<meta name="description" content="Bestuur de vogel met je stem: zing hoog om te stijgen, laag om te dalen.">
+<meta property="og:title" content="Toonvogel">
+<meta property="og:description" content="Bestuur de vogel met je stem: zing hoog om te stijgen, laag om te dalen.">
+<meta name="theme-color" content="#5cacba">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M24 11l8 3-8 7z' fill='%23dea442'/%3E%3Ccircle cx='15' cy='16' r='12' fill='%23e85448'/%3E%3Ccircle cx='19' cy='12' r='4.5' fill='%23fff'/%3E%3Ccircle cx='20.500' cy='12.500' r='2' fill='%232b2430'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="intro">
+<canvas id="game" aria-label="Speelveld"></canvas>
+
+<button id="pause" class="round" data-show="play" aria-label="Pauze"><i></i><i></i></button>
+
+<main>
+  <section class="card" data-show="intro">
+    <h1>Toonvogel</h1>
+    <p>Zing hoog om te stijgen, laag om te dalen.</p>
+    <button id="enable" class="primary">Microfoon aanzetten</button>
+    <p class="small">Je geluid blijft op dit apparaat. Er wordt niets opgenomen of verstuurd.</p>
+  </section>
+
+  <section class="card" data-show="menu">
+    <h1>Toonvogel</h1>
+    <p>Zing hoog om te stijgen, laag om te dalen.</p>
+    <button class="primary hold" data-do="start">Houd een toon aan om te starten</button>
+    <button data-do="settings">Instellingen</button>
+    <button data-do="calibrate">Stem kalibreren</button>
+    <p class="small">Record met deze instellingen: <b class="best">0</b></p>
+  </section>
+
+  <section class="card" data-show="paused">
+    <h2>Pauze</h2>
+    <button class="primary hold" data-do="resume">Houd een toon aan om door te gaan</button>
+    <button data-do="menu">Menu</button>
+  </section>
+
+  <section class="card" data-show="over">
+    <h2>Score: <span id="score">0</span></h2>
+    <p id="record"></p>
+    <button class="primary hold" data-do="start">Houd een toon aan voor nog een keer</button>
+    <button data-do="menu">Menu</button>
+  </section>
+
+  <section class="card" data-show="calibrate">
+    <p id="cal-step" class="small"></p>
+    <h2 id="cal-title"></h2>
+    <output id="cal-note">...</output>
+    <div class="bar"><i id="cal-bar"></i></div>
+    <p id="cal-hint"></p>
+    <div class="meter"><i></i><b></b></div>
+    <p class="small heard"></p>
+    <div class="row">
+      <button data-do="skip">Overslaan</button>
+      <button data-do="menu">Menu</button>
+    </div>
+  </section>
+
+  <section class="card panel" data-show="settings">
+    <header><h2>Instellingen</h2><button class="primary" data-do="menu">Klaar</button></header>
+    <div id="sliders"></div>
+    <div class="meter"><i></i><b></b></div>
+    <p class="small heard"></p>
+    <label class="check"><input type="checkbox" id="sink"> Vogel zakt als je stil bent</label>
+    <label class="pick">Microfoon <select id="device"></select></label>
+    <div class="row">
+      <button data-do="calibrate">Kalibreren (<span id="range"></span>)</button>
+      <button data-do="reset">Standaard</button>
+    </div>
+  </section>
+</main>
+
+<div id="problem" role="alert" hidden><span></span><button>Opnieuw</button></div>
+<noscript>Dit spel heeft JavaScript nodig.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
