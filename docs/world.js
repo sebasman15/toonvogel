@@ -1,4 +1,4 @@
-// Instellingen en spelregels (zelfde regels als settings.py en world.py). Tekent niets.
+// Settings and game rules (same rules as settings.py and world.py). Draws nothing.
 export const HEIGHT = 720;
 export const GROUND = 640;
 export const RADIUS = 22;
@@ -8,7 +8,7 @@ export const PIPE_WIDTH = 92;
 const PIPE_MARGIN = 45;
 const MAX_BIRD_SPEED = 1700;
 const SINK_SPEED = 190;
-const SILENCE_GRACE = 0.18;   // korte adempauze voordat de vogel zakt
+const SILENCE_GRACE = 0.18;   // short breathing pause before the bird sinks
 
 export const LIMITS = {
   spacing: [140, 700], gap: [120, 400], variation: [0, 100], speed: [100, 420],
@@ -41,7 +41,7 @@ export function cleanSettings(data) {
 }
 
 export const gateDb = (s) => -25 - 0.46 * s.sensitivity;
-// Records gelden per moeilijkheid: een groter gat is geen eerlijk record.
+// Best scores are per difficulty: a wider gap is not a fair record.
 export const levelKey = (s) => [s.spacing, s.gap, s.variation, s.speed].map(Math.round).join("-");
 export const heightToY = (h) => BOTTOM_Y + (TOP_Y - BOTTOM_Y) * h;
 
@@ -57,7 +57,7 @@ export class World {
 
   get birdX() { return Math.min(300, Math.max(170, this.width * 0.26)); }
   get step() { return PIPE_WIDTH + this.settings.spacing; }
-  // Plek volgt steeds uit de instellingen, dus schuiven verplaatst ook zichtbare balken.
+  // Positions always follow the settings, so sliders also move visible pipes.
   pipeX(index) { return this.firstX + index * this.step; }
   get travel() {
     return (Math.max(0, GROUND - 2 * PIPE_MARGIN - this.settings.gap) * this.settings.variation) / 100;
@@ -66,7 +66,7 @@ export class World {
 
   fill() {
     while (this.pipeX(this.pipes.length - 1) < this.width + this.step) {
-      // Nooit een groter hoogteverschil dan je in de tussentijd kunt zingen.
+      // Never a bigger height change than you can sing in the time between pipes.
       const reachable = (650 * this.settings.spacing) / this.settings.speed;
       const limit = Math.min(1, reachable / Math.max(1, this.travel));
       const last = this.pipes.at(-1).position;
@@ -82,13 +82,13 @@ export class World {
       .filter(({ x }) => x > -PIPE_WIDTH - 20 && x < this.width + 20);
   }
 
-  // Hoogte (0..1) waarmee de vogel zelf door de volgende opening vliegt.
+  // Height (0..1) at which the bird flies itself through the next gap.
   demoHeight() {
     const next = this.pipes.find((_, i) => this.pipeX(i) + PIPE_WIDTH > this.birdX - RADIUS);
     return next ? (this.gapCentre(next) - BOTTOM_Y) / (TOP_Y - BOTTOM_Y) : 0.5;
   }
 
-  // height: 0..1 uit de toonhoogte, of null bij stilte.
+  // height: 0..1 from the pitch, or null when silent.
   update(dt, height, solid = true) {
     if (this.dead) {
       this.velocity += 2200 * dt;
@@ -138,7 +138,7 @@ export class World {
   }
 
   hitsPipe() {
-    const r = RADIUS - 3;   // iets vergevingsgezind
+    const r = RADIUS - 3;   // slightly forgiving
     return this.visiblePipes().some(({ x, top, bottom }) => {
       const dx = this.birdX - Math.min(Math.max(this.birdX, x), x + PIPE_WIDTH);
       if (Math.abs(dx) >= r) return false;
@@ -148,7 +148,7 @@ export class World {
   }
 }
 
-// Gaat af als je een toon even aanhoudt. Vereist eerst een korte stilte.
+// Fires when you hold a note for a moment. Needs a short silence first.
 export class VoiceHold {
   silence = 0;
   progress = 0;
@@ -167,7 +167,7 @@ export class VoiceHold {
   }
 }
 
-// Meet eerst je laagste en dan je hoogste comfortabele toon.
+// Measures your lowest and then your highest comfortable note.
 export class Calibration {
   constructor(thenPlay) {
     this.thenPlay = thenPlay;
@@ -184,7 +184,7 @@ export class Calibration {
 
   get progress() { return Math.min(1, this.collected / 1.5); }
 
-  // Geeft [laag, hoog] terug zodra de meting klaar is.
+  // Returns [low, high] once the measurement is done.
   update(dt, hz) {
     if (hz === null) {
       this.silence += dt;
@@ -202,7 +202,7 @@ export class Calibration {
       this.message = "";
       this.step = 1;
     } else if (median < this.low * 1.35) {
-      this.message = "Die tonen lagen te dicht bij elkaar. Probeer het nog eens.";
+      this.message = "Those notes were too close together. Please try again.";
       this.step = 0;
     } else return [this.low, median];
     this.next();

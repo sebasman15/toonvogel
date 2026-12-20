@@ -1,16 +1,16 @@
-// Schermen, invoer en de spellus.
+// Screens, input and the game loop.
 import { Art } from "./art.js";
 import { MAX_HZ, MIN_HZ, Microphone, noteName, pitchToHeight } from "./pitch.js";
 import { Calibration, GAME_DEFAULTS, LIMITS, VoiceHold, World, cleanSettings, gateDb, levelKey } from "./world.js";
 
 const STORE = "toonvogel";
 const SLIDERS = [
-  ["spacing", "Afstand tussen balken", " px", 10],
-  ["gap", "Opening in de balk", " px", 10],
-  ["variation", "Hoogteverschil openingen", "%", 5],
-  ["speed", "Snelheid", " px/s", 10],
-  ["response", "Reactie van de vogel", "%", 5],
-  ["sensitivity", "Microfoongevoeligheid", "%", 5],
+  ["spacing", "Distance between pipes", " px", 10],
+  ["gap", "Gap size", " px", 10],
+  ["variation", "Gap height variation", "%", 5],
+  ["speed", "Speed", " px/s", 10],
+  ["response", "Bird response", "%", 5],
+  ["sensitivity", "Microphone sensitivity", "%", 5],
 ];
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -20,7 +20,7 @@ function load() {
   try { return cleanSettings(JSON.parse(localStorage.getItem(STORE))); } catch { return cleanSettings(null); }
 }
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch { /* privémodus: niet bewaren */ }
+  try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch { /* private mode: do not store */ }
 }
 
 const settings = load();
@@ -28,7 +28,7 @@ const mic = new Microphone();
 const art = new Art($("#game"));
 let state, stateTime, hold, world, calibration, newBest = false, clock = 0, mouth = 0, last = 0, wakeLock = null;
 
-// --- schermen wisselen ---
+// --- switching screens ---
 function go(next) {
   state = next;
   stateTime = 0;
@@ -68,7 +68,7 @@ function finish() {
     save();
   }
   setText($("#score"), String(world.score));
-  setText($("#record"), newBest ? "Nieuw record!" : `Record: ${best}`);
+  setText($("#record"), newBest ? "New best!" : `Best: ${best}`);
   go("over");
 }
 
@@ -82,7 +82,7 @@ const actions = {
   },
 };
 
-// Zonder aanraking dimt een telefoon anders midden in het spel.
+// Without touches a phone would otherwise dim in the middle of a game.
 async function keepAwake(on) {
   try {
     if (on && !wakeLock) wakeLock = await navigator.wakeLock?.request("screen");
@@ -94,7 +94,7 @@ async function keepAwake(on) {
   } catch { wakeLock = null; }
 }
 
-// --- instellingen ---
+// --- settings ---
 for (const [name, label, unit, step] of SLIDERS) {
   const row = document.createElement("label");
   const input = Object.assign(document.createElement("input"), {
@@ -118,15 +118,15 @@ function showSettings() {
     setText(input.previousElementSibling, settings[name] + unit);
   }
   $("#sink").checked = settings.sink;
-  setText($("#range"), `${noteName(settings.low)} tot ${noteName(settings.high)}`);
+  setText($("#range"), `${noteName(settings.low)} to ${noteName(settings.high)}`);
   listDevices();
 }
 
 async function listDevices() {
   const devices = await mic.devices();
-  if (!devices.length) devices.push({ label: "Standaardmicrofoon", deviceId: "" });
+  if (!devices.length) devices.push({ label: "Default microphone", deviceId: "" });
   $("#device").replaceChildren(...devices.map((d, i) =>
-    new Option(d.label || `Microfoon ${i + 1}`, d.deviceId, false, d.deviceId === mic.deviceId)));
+    new Option(d.label || `Microphone ${i + 1}`, d.deviceId, false, d.deviceId === mic.deviceId)));
 }
 
 $("#sink").addEventListener("change", (e) => { settings.sink = e.target.checked; save(); });
@@ -137,7 +137,7 @@ $("#device").addEventListener("change", async (e) => {
   listDevices();
 });
 
-// --- invoer ---
+// --- input ---
 async function enableMic() {
   const button = $("#enable");
   button.disabled = true;
@@ -165,7 +165,7 @@ addEventListener("keydown", (event) => {
   }
 });
 
-// --- spellus ---
+// --- game loop ---
 function update(dt) {
   clock += dt;
   stateTime += dt;
@@ -189,7 +189,7 @@ function update(dt) {
       afterCalibration();
     }
   } else {
-    // Voorbeeldvlucht: zing je, dan bestuur je; anders vliegt hij zelf.
+    // Preview flight: sing to steer; otherwise the bird flies itself.
     world.update(dt, height ?? world.demoHeight(), false);
     if (state === "menu" && hold.update(dt, !!hz)) start();
   }
@@ -208,15 +208,15 @@ function drawInterface() {
       meter.children[0].style.width = place(level);
       meter.children[1].style.left = place(gate);
     }
-    const heard = hz ? "Toon herkend" : level >= gate ? "Geluid, maar geen duidelijke toon" : "Stil (onder de rode drempel)";
+    const heard = hz ? "Note detected" : level >= gate ? "Sound, but no clear note" : "Silent (below the red mark)";
     for (const element of $$(".heard")) setText(element, heard);
   }
   if (state === "calibrate") {
-    setText($("#cal-step"), `Stem kalibreren, stap ${calibration.step + 1} van 2`);
-    setText($("#cal-title"), `Zing je ${calibration.step ? "hoogste" : "laagste"} prettige toon`);
+    setText($("#cal-step"), `Calibrate your voice, step ${calibration.step + 1} of 2`);
+    setText($("#cal-title"), `Sing your ${calibration.step ? "highest" : "lowest"} comfortable note`);
     setText($("#cal-note"), hz ? `${noteName(hz)}  ${Math.round(hz)} Hz` : "...");
     $("#cal-bar").style.width = `${calibration.progress * 100}%`;
-    setText($("#cal-hint"), calibration.message || (calibration.armed ? "Houd de toon aan tot de balk vol is." : "Wees even stil..."));
+    setText($("#cal-hint"), calibration.message || (calibration.armed ? "Hold the note until the bar is full." : "Stay quiet for a moment..."));
   }
 }
 

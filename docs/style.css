@@ -81,7 +81,7 @@ button:active { transform: translateY(2px); }
 #problem[hidden] { display: none; }
 #problem button { flex: none; background: var(--coral); }
 
-/* Staand: instellingen onderin, zodat je de vogel en balken erboven ziet. */
+/* Portrait: settings at the bottom, so you see the bird and pipes above them. */
 @media (max-aspect-ratio: 1/1) {
   .panel { place-self: end center; max-height: 52%; }
 }

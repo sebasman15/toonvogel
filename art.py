@@ -1,4 +1,4 @@
-"""Alle tekeningen: lucht, orgelpijpen, vogel en toonladder."""
+"""All drawing: sky, organ pipes, bird and note ruler."""
 import math
 import random
 
@@ -47,7 +47,7 @@ class Art:
         self.pipe_body = self._make_pipe_body()
         self.birds = {}
 
-    # --- achtergrond ---
+    # --- background ---
     def _make_sky(self):
         surface = pygame.Surface((WIDTH, HEIGHT)).convert()
         for y in range(GROUND):
@@ -64,7 +64,7 @@ class Art:
         rng = random.Random(seed)
         waves = [(k, rng.uniform(0, 6.28), 1 / k) for k in (2, 3, 5)]
         points = [(0, base + height)]
-        for x in range(0, WIDTH + 8, 8):    # hele golven, dus naadloos herhaalbaar
+        for x in range(0, WIDTH + 8, 8):    # whole waves, so it tiles seamlessly
             a = x / WIDTH * math.tau
             wave = sum(math.sin(a * k + p) * w for k, p, w in waves)
             points.append((x, height * 0.6 - wave * height * 0.5))
@@ -75,7 +75,7 @@ class Art:
     def _make_ground(self):
         surface = pygame.Surface((WIDTH + 80, HEIGHT - GROUND)).convert()
         surface.fill((58, 84, 78))
-        # Grond als een klavier: witte en zwarte toetsen.
+        # The ground is a keyboard: white and black keys.
         for i, x in enumerate(range(0, WIDTH + 80, 40)):
             pygame.draw.rect(surface, PAPER, (x + 1, 10, 38, 80), border_radius=4)
         for x in range(0, WIDTH + 80, 80):
@@ -94,7 +94,7 @@ class Art:
     def foreground(self, surface, distance):
         surface.blit(self.ground, (-(int(distance) % 80), GROUND))
 
-    # --- orgelpijpen ---
+    # --- organ pipes ---
     def _make_pipe_body(self):
         surface = pygame.Surface((PIPE_WIDTH, GROUND)).convert()
         for x in range(PIPE_WIDTH):
@@ -108,7 +108,7 @@ class Art:
         return surface
 
     def _pipe_end(self, surface, x, y, direction):
-        """Ring en labium (de 'mond' van een orgelpijp). direction: 1 omlaag, -1 omhoog."""
+        """Ring and labium (the 'mouth' of an organ pipe). direction: 1 down, -1 up."""
         ring = pygame.Rect(x - 6, y if direction > 0 else y - 24, PIPE_WIDTH + 12, 24)
         pygame.draw.rect(surface, BRASS, ring, border_radius=5)
         pygame.draw.rect(surface, (255, 226, 150), (ring.x + 22, ring.y + 4, 20, 16),
@@ -131,7 +131,7 @@ class Art:
         self._pipe_end(surface, x, bottom, 1)
         surface.set_clip(old_clip)
 
-    # --- vogel: snavel gaat open als je geluid maakt ---
+    # --- bird: the beak opens when you make sound ---
     def _make_bird(self, wing, mouth):
         s = 4
         big = pygame.Surface((80 * s, 72 * s), pygame.SRCALPHA)
@@ -170,7 +170,7 @@ class Art:
         image = pygame.transform.rotozoom(self.birds[key], angle, 1)
         surface.blit(image, image.get_rect(center=(x, round(y))))
 
-    # --- toonladder links: elke lijn ligt op de hoogte van die toon ---
+    # --- note ruler on the left: each line sits at the height of that note ---
     def pitch_ruler(self, surface, low_hz, high_hz, reading):
         low = math.ceil(69 + 12 * math.log2(low_hz / 440))
         high = math.floor(69 + 12 * math.log2(high_hz / 440))

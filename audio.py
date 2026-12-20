@@ -1,4 +1,4 @@
-"""Microfoon uitlezen en de toonhoogte van een stem bepalen."""
+"""Reads the microphone and finds the pitch of a voice."""
 import math
 import threading
 import time
@@ -21,16 +21,16 @@ def note_name(hz):
 
 
 def pitch_to_height(hz, low_hz, high_hz):
-    """0.0 = laagste toon, 1.0 = hoogste toon. Logaritmisch, zoals je oor hoort."""
+    """0.0 = lowest note, 1.0 = highest note. Logarithmic, the way ears hear."""
     position = math.log(hz / low_hz) / math.log(high_hz / low_hz)
     return min(1.0, max(0.0, position))
 
 
 def detect_pitch(samples, rate):
-    """Geeft (hz, helderheid). hz is None als er geen duidelijke toon is.
+    """Returns (hz, clarity). hz is None when there is no clear tone.
 
-    McLeod Pitch Method: genormaliseerde autocorrelatie, waarna de eerste piek
-    wint die bijna zo hoog is als de hoogste. Dat voorkomt octaaffouten.
+    McLeod Pitch Method: normalised autocorrelation, then the first peak that is
+    almost as high as the highest one wins. That prevents octave errors.
     """
     x = np.asarray(samples, dtype=np.float64)
     x = x - x.mean()
@@ -49,7 +49,7 @@ def detect_pitch(samples, rate):
     norm = cumulative[n - lags] + (energy - cumulative[lags])
     nsdf = 2.0 * corr / np.maximum(norm, 1e-12)
 
-    # De piek rond lag 0 overslaan: begin pas na de eerste nuldoorgang.
+    # Skip the peak around lag 0: start after the first zero crossing.
     below = np.flatnonzero(nsdf <= 0)
     if len(below) == 0:
         return None, 0.0
@@ -61,7 +61,7 @@ def detect_pitch(samples, rate):
     if len(peaks) == 0:
         return None, 0.0
 
-    # Parabool door elke piek voor nauwkeurigheid tussen de samples in.
+    # Fit a parabola through each peak for accuracy between samples.
     left, centre, right = nsdf[peaks - 1], nsdf[peaks], nsdf[peaks + 1]
     curve = left - 2 * centre + right
     shift = np.where(curve < 0, 0.5 * (left - right) / np.minimum(curve, -1e-12), 0.0)
@@ -77,12 +77,12 @@ def detect_pitch(samples, rate):
 
 @dataclass(frozen=True)
 class Reading:
-    hz: float | None = None   # None = stil of geen duidelijke toon
+    hz: float | None = None   # None = silent or no clear tone
     level_db: float = -100.0
 
 
 class PitchTracker:
-    """Zet losse audioblokken om in een stabiele toonhoogte."""
+    """Turns separate audio blocks into a stable pitch."""
 
     def __init__(self, rate, gate_db):
         self.rate = rate
@@ -98,14 +98,14 @@ class PitchTracker:
         hz = detect_pitch(self.buffer, self.rate)[0] if level >= self.gate_db else None
         self.recent.append(hz)
         voiced = sorted(h for h in self.recent if h is not None)
-        # Meerderheid van de laatste 3 metingen beslist: filtert losse uitschieters.
+        # The majority of the last 3 readings decides: filters out stray values.
         if len(voiced) >= 2:
             return Reading(voiced[len(voiced) // 2], level)
         return Reading(None, level)
 
 
 class Microphone:
-    """Houdt een invoerstream open en bewaart steeds de laatste meting."""
+    """Keeps an input stream open and stores the latest reading."""
 
     def __init__(self, device_name="", gate_db=-48.0):
         self.device_name = device_name
@@ -142,7 +142,7 @@ class Microphone:
         self._reading = Reading()
         try:
             import sounddevice as sd
-            if rescan:  # PortAudio ziet nieuw ingeplugde microfoons pas na herstart
+            if rescan:  # PortAudio only sees newly plugged in microphones after a restart
                 sd._terminate()
                 sd._initialize()
             api = self._api()
@@ -154,7 +154,7 @@ class Microphone:
             if sd.default.device[0] >= 0:
                 candidates.append(sd.default.device[0])
             if not candidates:
-                self.error = "Geen microfoon gevonden."
+                self.error = "No microphone found."
                 return
             failure = None
             for index in candidates:
@@ -163,9 +163,9 @@ class Microphone:
                     return
                 except Exception as exc:
                     failure = exc
-            self.error = f"Microfoon kon niet openen: {failure}"
+            self.error = f"Could not open the microphone: {failure}"
         except Exception as exc:
-            self.error = f"Audiofout: {exc}"
+            self.error = f"Audio error: {exc}"
 
     def _start(self, sd, index):
         info = sd.query_devices(index)
@@ -210,13 +210,13 @@ class Microphone:
             return self._reading
 
     def problem(self):
-        """Melding voor de speler, of een lege string als alles werkt."""
+        """Message for the player, or an empty string when all is well."""
         if self.error:
             return self.error
         now = time.monotonic()
         with self._lock:
             if now - self._last_block > 1.5:
-                return "De microfoon geeft geen signaal meer."
+                return "The microphone stopped sending a signal."
             if now - self._last_sound > 3.0:
-                return "Microfoon is gedempt of geblokkeerd (Windows > Privacy > Microfoon)."
+                return "Microphone is muted or blocked (Windows > Privacy > Microphone)."
         return ""

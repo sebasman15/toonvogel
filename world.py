@@ -1,4 +1,4 @@
-"""Spelregels: vogel, balken, botsingen en score. Tekent niets."""
+"""Game rules: bird, pipes, collisions and score. Draws nothing."""
 import math
 import random
 
@@ -9,10 +9,10 @@ BIRD_RADIUS = 22
 TOP_Y = BIRD_RADIUS + 14
 BOTTOM_Y = GROUND - BIRD_RADIUS - 6
 PIPE_WIDTH = 92
-PIPE_MARGIN = 45            # minimale zichtbare lengte van elke balk
+PIPE_MARGIN = 45            # minimum visible length of each pipe
 MAX_BIRD_SPEED = 1700
 SINK_SPEED = 190
-SILENCE_GRACE = 0.18        # korte adempauze voordat de vogel zakt
+SILENCE_GRACE = 0.18        # short breathing pause before the bird sinks
 
 
 def height_to_y(height):
@@ -21,7 +21,7 @@ def height_to_y(height):
 
 class Pipe:
     def __init__(self, position):
-        self.position = position    # 0..1, plek van de opening
+        self.position = position    # 0..1, position of the gap
         self.scored = False
 
 
@@ -39,8 +39,8 @@ class World:
         self.pipes = [Pipe(0.5)]
         self._fill()
 
-    # --- balken: plek wordt steeds uit de instellingen berekend, dus schuiven
-    # aan de regelaars verplaatst ook balken die al in beeld zijn ---
+    # --- pipes: positions are always derived from the settings, so moving a
+    # slider also moves pipes that are already on screen ---
     @property
     def step(self):
         return PIPE_WIDTH + self.settings.spacing
@@ -57,7 +57,7 @@ class World:
 
     def _fill(self):
         while self.pipe_x(len(self.pipes) - 1) < WIDTH + self.step:
-            # Nooit een groter hoogteverschil dan je in de tussentijd kunt zingen.
+            # Never a bigger height change than you can sing in the time between pipes.
             reachable = 650 * self.settings.spacing / self.settings.speed
             limit = min(1.0, reachable / max(1.0, self._travel()))
             last = self.pipes[-1].position
@@ -73,14 +73,14 @@ class World:
                 yield x, centre - half, centre + half
 
     def demo_height(self):
-        """Hoogte (0..1) waarmee de vogel zelf door de volgende opening vliegt."""
+        """Height (0..1) at which the bird flies itself through the next gap."""
         for index, pipe in enumerate(self.pipes):
             if self.pipe_x(index) + PIPE_WIDTH > BIRD_X - BIRD_RADIUS:
                 return (self.gap_centre(pipe) - BOTTOM_Y) / (TOP_Y - BOTTOM_Y)
         return 0.5
 
     def update(self, dt, height, solid=True):
-        """height: 0..1 uit de toonhoogte, of None bij stilte."""
+        """height: 0..1 from the pitch, or None when silent."""
         if self.dead:
             self.velocity += 2200 * dt
             self.y = min(BOTTOM_Y, self.y + self.velocity * dt)
@@ -121,7 +121,7 @@ class World:
         self._fill()
 
     def _hits_pipe(self):
-        radius = BIRD_RADIUS - 3    # iets vergevingsgezind
+        radius = BIRD_RADIUS - 3    # slightly forgiving
         for x, top, bottom in self.visible_pipes():
             dx = BIRD_X - min(max(BIRD_X, x), x + PIPE_WIDTH)
             if abs(dx) >= radius:

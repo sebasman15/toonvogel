@@ -1,10 +1,10 @@
-// Alle tekeningen: lucht, orgelpijpen, vogel en toonladder.
+// All drawing: sky, organ pipes, bird and note ruler.
 import { noteName } from "./pitch.js";
 import { GROUND, HEIGHT, PIPE_WIDTH, heightToY } from "./world.js";
 
 const INK = "#2b2430", PAPER = "#fcf4e2", CORAL = "#e85448", BRASS = "#dea442";
 const FONT = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Avenir Next", system-ui, sans-serif';
-const MIN_WIDTH = 560;    // zo veel moet je minstens vooruit kunnen kijken
+const MIN_WIDTH = 560;    // you need to see at least this far ahead
 
 export class Art {
   constructor(canvas) {
@@ -13,9 +13,9 @@ export class Art {
     this.resize();
   }
 
-  // Het speelveld is altijd 720 hoog; de breedte volgt het scherm. Op een staande
-  // telefoon blijft er ruimte over: die wordt lucht boven en klavier onder.
-  // raised: speelveld bovenin, zodat een paneel onderin de balken niet bedekt.
+  // The playfield is always 720 high; the width follows the screen. On a portrait
+  // phone there is room to spare: it becomes sky above and keyboard below.
+  // raised: playfield at the top, so a panel at the bottom does not cover the pipes.
   resize(raised = false) {
     const w = innerWidth, h = innerHeight, ratio = Math.min(devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(w * ratio);
@@ -106,7 +106,7 @@ export class Art {
       c.lineWidth = 3;
       c.fillRect(0, from, PIPE_WIDTH, to - from);
       c.strokeRect(1.5, from - 5, PIPE_WIDTH - 3, to - from + 10);
-      // Labium: de 'mond' van een orgelpijp.
+      // Labium: the 'mouth' of an organ pipe.
       const base = edge + dir * 78, mid = PIPE_WIDTH / 2;
       c.fillStyle = "#b1843e";
       c.beginPath();
@@ -122,7 +122,7 @@ export class Art {
     }
   }
 
-  // De snavel gaat open als je geluid maakt.
+  // The beak opens when you make sound.
   bird(world, clock, mouth) {
     const c = this.ctx;
     const oval = (color, x, y, w, h) => {
@@ -171,7 +171,7 @@ export class Art {
     c.fillText(label, x, y);
   }
 
-  // Toonladder links: elk streepje ligt op de hoogte van die toon.
+  // Note ruler on the left: each tick sits at the height of that note.
   ruler(low, high, hz) {
     const c = this.ctx, span = Math.log(high / low);
     const first = Math.ceil(69 + 12 * Math.log2(low / 440));

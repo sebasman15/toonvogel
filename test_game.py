@@ -1,4 +1,4 @@
-"""Tests zonder microfoon of venster: python -m unittest"""
+"""Tests without a microphone or window: python -m unittest"""
 import math
 import os
 import tempfile
@@ -19,7 +19,7 @@ RATE = 48000
 
 
 def voice(hz, seconds=0.046, harmonics=(0.5, 1.0, 0.7, 0.4, 0.3), noise=0.02, volume=0.1):
-    """Stemachtig geluid: de tweede boventoon is luider dan de grondtoon."""
+    """Voice-like sound: the second harmonic is louder than the fundamental."""
     t = np.arange(int(RATE * seconds)) / RATE
     wave = sum(a * np.sin(2 * np.pi * hz * (i + 1) * t + i) for i, a in enumerate(harmonics)
                if hz * (i + 1) < RATE / 2)
@@ -185,9 +185,9 @@ class AppTests(unittest.TestCase):
             path = Path(folder) / "settings.json"
             Settings(gap=300, best={"x": 4}).save(path)
             self.assertEqual(Settings.load(path), Settings(gap=300, best={"x": 4}))
-            path.write_text('{"gap": 9999, "speed": "snel", "best": 3}')
+            path.write_text('{"gap": 9999, "speed": "fast", "best": 3}')
             self.assertEqual(Settings.load(path), Settings(gap=400))
-            path.write_text("kapot")
+            path.write_text("broken")
             self.assertEqual(Settings.load(path), Settings())
 
 

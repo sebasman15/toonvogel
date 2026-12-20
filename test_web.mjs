@@ -1,4 +1,4 @@
-// Tests voor de webversie: node --test
+// Tests for the web version: node --test
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PitchTracker, detectPitch, noteName, pitchToHeight } from "./docs/pitch.js";
@@ -20,18 +20,18 @@ function voice(hz, harmonics = [0.5, 1, 0.7, 0.4, 0.3], volume = 0.1, rate = RAT
       + 0.04 * (random() - 0.5)));
 }
 
-test("toonhoogte klopt binnen een kwarttoon", () => {
+test("pitch is right within a quarter tone", () => {
   for (const rate of [44100, 48000]) {
     for (const harmonics of [[1], undefined]) {
       for (let hz = 75; hz <= 2000; hz *= 1.06) {
         const found = detectPitch(voice(hz, harmonics, 0.1, rate), rate);
-        assert.ok(found && Math.abs(1200 * Math.log2(found / hz)) < 50, `${hz} werd ${found}`);
+        assert.ok(found && Math.abs(1200 * Math.log2(found / hz)) < 50, `${hz} became ${found}`);
       }
     }
   }
 });
 
-test("ruis, stilte en zacht geluid sturen niet", () => {
+test("noise, silence and quiet sound do not steer", () => {
   const random = seeded(2);
   assert.equal(detectPitch(new Float32Array(2208), RATE), null);
   for (let i = 0; i < 40; i++) {
@@ -43,7 +43,7 @@ test("ruis, stilte en zacht geluid sturen niet", () => {
   assert.ok(Math.abs(tracker.feed(voice(220), -48).hz - 220) < 3);
 });
 
-test("toon naar hoogte", () => {
+test("pitch to height", () => {
   assert.equal(pitchToHeight(100, 100, 400), 0);
   assert.ok(Math.abs(pitchToHeight(200, 100, 400) - 0.5) < 1e-9);
   assert.deepEqual([noteName(440), noteName(261.6)], ["A4", "C4"]);
@@ -54,7 +54,7 @@ test("toon naar hoogte", () => {
   }
 });
 
-test("standaard speelbaar, ook op een smalle telefoon", () => {
+test("defaults are playable, also on a narrow phone", () => {
   for (const width of [560, 1280]) {
     for (let seed = 0; seed < 10; seed++) {
       const world = new World(cleanSettings(), width, { random: seeded(seed) });
@@ -64,7 +64,7 @@ test("standaard speelbaar, ook op een smalle telefoon", () => {
   }
 });
 
-test("uiterste instellingen houden openingen in beeld", () => {
+test("extreme settings keep gaps on screen", () => {
   for (const spacing of LIMITS.spacing) for (const gap of LIMITS.gap) for (const speed of LIMITS.speed) {
     const world = new World(cleanSettings({ spacing, gap, speed, variation: 100 }), 560, { random: seeded(3) });
     for (let i = 0; i < 1200; i++) {
@@ -74,7 +74,7 @@ test("uiterste instellingen houden openingen in beeld", () => {
   }
 });
 
-test("foute toon botst; afstand verschuift zichtbare balken", () => {
+test("wrong note crashes; distance moves visible pipes", () => {
   const world = new World(cleanSettings({ variation: 0 }), 1280);
   for (let i = 0; i < 600; i++) world.update(1 / 60, 1);
   assert.ok(world.dead);
@@ -83,7 +83,7 @@ test("foute toon botst; afstand verschuift zichtbare balken", () => {
   assert.equal(world.pipeX(1), before + 100);
 });
 
-test("kalibratie meet laag en hoog, en weigert gelijke tonen", () => {
+test("calibration measures low and high, and rejects equal notes", () => {
   const run = (cal, hz) => {
     for (let i = 0; i < 30; i++) cal.update(1 / 60, null);
     let result = null;
@@ -99,8 +99,8 @@ test("kalibratie meet laag en hoog, en weigert gelijke tonen", () => {
   assert.ok(bad.message && bad.step === 0);
 });
 
-test("kapotte opgeslagen instellingen worden hersteld", () => {
-  const clean = cleanSettings({ gap: 9999, speed: "snel", best: 3, sink: "ja" });
+test("broken saved settings are repaired", () => {
+  const clean = cleanSettings({ gap: 9999, speed: "fast", best: 3, sink: "yes" });
   assert.deepEqual(clean, cleanSettings({ gap: 400 }));
   assert.deepEqual(cleanSettings(null), cleanSettings("x"));
 });

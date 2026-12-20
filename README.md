@@ -1,10 +1,12 @@
-# Toonvogel
+# Tuningbird
 
-Een Flappy Bird-achtig spel dat je met je stem bestuurt. Een hoge toon houdt de vogel hoog, een lage toon houdt hem laag, en alles ertussen werkt traploos.
+A Flappy Bird style game you control with your voice. A high note keeps the bird high, a low note keeps it low, and everything in between works smoothly.
 
-## Starten
+Play in your browser: https://sebasman15.github.io/toonvogel/
 
-Dubbelklik op `start.bat` (Python 3.10 of nieuwer), of:
+## Run the desktop version
+
+Double-click `start.bat` (Python 3.10 or newer), or:
 
 ```powershell
 py -3 -m venv .venv
@@ -12,39 +14,39 @@ py -3 -m venv .venv
 .venv\Scripts\python main.py
 ```
 
-De eerste keer zing je je laagste en hoogste prettige toon. Die twee worden de onderkant en bovenkant van het scherm. Starten, hervatten en opnieuw spelen doe je door een toon aan te houden.
+The first time, you sing your lowest and highest comfortable notes. Those become the bottom and top of the screen. You start, continue and play again by holding a note.
 
-## Webversie
+## Web version
 
-De map `docs/` bevat dezelfde game in JavaScript, zonder bouwstap of afhankelijkheden. Browsers geven de microfoon alleen vrij via https, dus zet de map op een https-host zoals GitHub Pages (branch `main`, map `/docs`). Lokaal proberen:
+The `docs/` folder holds the same game in JavaScript, with no build step or dependencies. Browsers only allow the microphone over https, so put the folder on an https host such as GitHub Pages (branch `main`, folder `/docs`). To try it locally:
 
 ```powershell
 .venv\Scripts\python -m http.server 8731 --bind 127.0.0.1 --directory docs
 ```
 
-Geluid wordt alleen in de browser verwerkt. Instellingen en records blijven op het apparaat van de speler.
+Sound is only processed in the browser. Settings and best scores stay on the player's device.
 
-## Instellingen
+## Settings
 
-| Instelling | Wat het doet |
+| Setting | What it does |
 | --- | --- |
-| Afstand tussen balken | Horizontale ruimte tussen de balken |
-| Opening in de balk | Verticale hoogte van het gat |
-| Hoogteverschil openingen | Hoeveel de gaten in hoogte wisselen; 0% is altijd midden |
-| Snelheid | Hoe snel de balken naar je toe komen |
-| Reactie van de vogel | Hoog is direct, laag is rustiger |
-| Microfoongevoeligheid | Verhoog bij een zachte stem, verlaag bij achtergrondgeluid |
-| Bij stilte | De vogel zakt langzaam, of blijft zweven |
+| Distance between pipes | Horizontal space between the pipes |
+| Gap size | Vertical height of the gap |
+| Gap height variation | How much the gaps move up and down; 0% is always centred |
+| Speed | How fast the pipes come towards you |
+| Bird response | High is direct, low is calmer |
+| Microphone sensitivity | Raise it for a soft voice, lower it for background noise |
+| When silent | The bird sinks slowly, or hovers |
 
-Het record wordt per combinatie van de eerste vier instellingen bijgehouden.
+The best score is kept for each combination of the first four settings.
 
-Toetsen: Esc is pauze of terug, F11 is volledig scherm.
+Keys: Esc pauses or goes back, F11 is full screen (desktop version).
 
-## Als je stem niet goed wordt herkend
+## If your voice is not picked up well
 
-- Zing een aangehouden klank ("aaa" of "ooo"). Fluisteren en blazen hebben geen toonhoogte.
-- Valt een lange toon weg? Zet ruisonderdrukking of audioverbeteringen voor de microfoon uit in Windows.
-- Muziek uit je speakers stuurt de vogel ook.
+- Sing a steady sound ("aaa" or "ooo"). Whispering and blowing have no pitch.
+- Does a long note drop out? Turn off noise suppression or audio enhancements for the microphone in Windows.
+- Music from your speakers also steers the bird.
 
 ## Tests
 

@@ -1,6 +1,6 @@
-"""Toonvogel: een Flappy Bird-achtig spel dat je met je stem bestuurt.
+"""Tuningbird: a Flappy Bird style game you control with your voice.
 
-Hoge toon = vogel hoog, lage toon = vogel laag.
+High note = bird flies high, low note = bird flies low.
 """
 import pygame
 
@@ -9,13 +9,13 @@ from audio import MAX_HZ, MIN_HZ, Microphone, note_name, pitch_to_height
 from settings import LIMITS, Settings
 from world import GROUND, HEIGHT, WIDTH, World
 
-TITLE = "Toonvogel"
+TITLE = "Tuningbird"
 HOLD_SECONDS = 0.8
 PANEL = pygame.Rect(722, 14, 544, 692)
 
 
 class VoiceHold:
-    """Gaat af als je een toon even aanhoudt. Vereist eerst een korte stilte."""
+    """Fires when you hold a note for a moment. Needs a short silence first."""
 
     def __init__(self):
         self.silence = 0.0
@@ -35,7 +35,7 @@ class VoiceHold:
 
 
 class Calibration:
-    """Meet eerst je laagste en dan je hoogste comfortabele toon."""
+    """Measures your lowest and then your highest comfortable note."""
     NEEDED = 1.5
 
     def __init__(self, then_play):
@@ -55,7 +55,7 @@ class Calibration:
         self.armed = False
 
     def update(self, dt, hz):
-        """Geeft (laag, hoog) terug zodra de meting klaar is."""
+        """Returns (low, high) once the measurement is done."""
         if hz is None:
             self.silence += dt
             self.armed = self.armed or self.silence > 0.4
@@ -75,7 +75,7 @@ class Calibration:
             self._next()
             return None
         if median < self.low_hz * 1.35:
-            self.message = "Die tonen lagen te dicht bij elkaar. Probeer het nog eens."
+            self.message = "Those notes were too close together. Please try again."
             self.restart()
             return None
         return self.low_hz, median
@@ -83,12 +83,12 @@ class Calibration:
 
 class App:
     SLIDERS = (
-        ("spacing", "Afstand tussen balken", "{:.0f} px"),
-        ("gap", "Opening in de balk", "{:.0f} px"),
-        ("variation", "Hoogteverschil openingen", "{:.0f}%"),
-        ("speed", "Snelheid", "{:.0f} px/s"),
-        ("response", "Reactie van de vogel", "{:.0f}%"),
-        ("sensitivity", "Microfoongevoeligheid", "{:.0f}%"),
+        ("spacing", "Distance between pipes", "{:.0f} px"),
+        ("gap", "Gap size", "{:.0f} px"),
+        ("variation", "Gap height variation", "{:.0f}%"),
+        ("speed", "Speed", "{:.0f} px/s"),
+        ("response", "Bird response", "{:.0f}%"),
+        ("sensitivity", "Microphone sensitivity", "{:.0f}%"),
     )
 
     def __init__(self, screen, settings=None, microphone=None, persist=True):
@@ -109,7 +109,7 @@ class App:
         self.reading = self.mic.read()
         self.go("menu")
 
-    # --- schermen wisselen ---
+    # --- switching screens ---
     def go(self, state):
         self.state = state
         self.state_time = 0.0
@@ -171,7 +171,7 @@ class App:
     def quit(self):
         self.running = False
 
-    # --- invoer ---
+    # --- input ---
     def handle(self, event):
         if event.type == pygame.QUIT:
             self.quit()
@@ -224,7 +224,7 @@ class App:
         step = 10 if high - low > 250 else 5
         setattr(self.settings, self.drag, round((low + t * (high - low)) / step) * step)
 
-    # --- spelverloop ---
+    # --- game flow ---
     def update(self, dt):
         self.clock += dt
         self.state_time += dt
@@ -248,7 +248,7 @@ class App:
             if self.hold.update(dt, bool(hz)):
                 self.go("play")
         elif self.state in ("menu", "settings"):
-            # Voorbeeldvlucht: zing je, dan bestuur je; anders vliegt hij zelf.
+            # Preview flight: sing to steer; otherwise the bird flies itself.
             demo = self.world.demo_height() if height is None else height
             self.world.update(dt, demo, solid=False)
             if self.state == "menu" and self.hold.update(dt, bool(hz)):
@@ -269,7 +269,7 @@ class App:
             self.save()
         self.go("over")
 
-    # --- tekenen ---
+    # --- drawing ---
     def draw(self):
         self.buttons = []
         self._draw_world()
@@ -316,15 +316,15 @@ class App:
         self._panel(card)
         cx = card.centerx
         self.text(self.screen, TITLE, 68, INK, (cx, card.y + 68), "center")
-        self.text(self.screen, "Zing hoog om te stijgen, laag om te dalen.", 22, MUTED,
+        self.text(self.screen, "Sing high to rise, low to descend.", 22, MUTED,
                   (cx, card.y + 124), "center", False)
-        self._button((card.x + 60, card.y + 164, 400, 70), "Houd een toon aan om te starten",
+        self._button((card.x + 60, card.y + 164, 400, 70), "Hold a note to start",
                      self.start, True, self.hold.progress)
-        self._button((card.x + 60, card.y + 250, 400, 54), "Instellingen",
+        self._button((card.x + 60, card.y + 250, 400, 54), "Settings",
                      lambda: self.go("settings"))
-        self._button((card.x + 60, card.y + 320, 400, 54), "Stem kalibreren", self.calibrate)
+        self._button((card.x + 60, card.y + 320, 400, 54), "Calibrate voice", self.calibrate)
         best = self.settings.best.get(self.settings.level_key, 0)
-        self.text(self.screen, f"Record met deze instellingen: {best}", 18, MUTED,
+        self.text(self.screen, f"Best with these settings: {best}", 18, MUTED,
                   (cx, card.bottom - 32), "center", False)
 
     def _draw_score(self):
@@ -338,7 +338,7 @@ class App:
 
     def _draw_paused(self):
         self._draw_score()
-        self._message_card("Pauze", "", "Houd een toon aan om door te gaan",
+        self._message_card("Paused", "", "Hold a note to continue",
                            lambda: self.go("play"))
 
     def _draw_over(self):
@@ -346,9 +346,9 @@ class App:
             self._draw_score()
             return
         best = self.settings.best.get(self.settings.level_key, 0)
-        detail = "Nieuw record!" if self.new_best else f"Record: {best}"
+        detail = "New best!" if self.new_best else f"Best: {best}"
         self._message_card(f"Score: {self.world.score}", detail,
-                           "Houd een toon aan voor nog een keer", self.start)
+                           "Hold a note to play again", self.start)
 
     def _message_card(self, title, detail, action_label, action):
         card = pygame.Rect(0, 0, 520, 320)
@@ -365,8 +365,8 @@ class App:
         s = self.screen
         self._panel(PANEL)
         left = PANEL.x + 34
-        self.text(s, "Instellingen", 36, INK, (left, PANEL.y + 20))
-        self._button((PANEL.right - 144, PANEL.y + 20, 110, 42), "Klaar",
+        self.text(s, "Settings", 36, INK, (left, PANEL.y + 20))
+        self._button((PANEL.right - 144, PANEL.y + 20, 110, 42), "Done",
                      self.leave_settings, True, size=20)
         tracks = dict(self._tracks())
         for name, label, unit in self.SLIDERS:
@@ -385,22 +385,22 @@ class App:
 
         y = PANEL.y + 452
         self._level_meter(left, y)
-        sink = "Zakken" if self.settings.sink else "Blijven zweven"
-        self._button((left, y + 48, 476, 40), f"Bij stilte: {sink}", self.toggle_sink, size=18)
-        name = self.mic.active_name or "geen"
+        sink = "Sink" if self.settings.sink else "Hover"
+        self._button((left, y + 48, 476, 40), f"When silent: {sink}", self.toggle_sink, size=18)
+        name = self.mic.active_name or "none"
         name = name if len(name) < 38 else name[:36] + "…"
-        self._button((left, y + 96, 476, 40), f"Microfoon: {name}", self.next_microphone, size=18)
+        self._button((left, y + 96, 476, 40), f"Microphone: {name}", self.next_microphone, size=18)
         self._button((left, y + 144, 290, 40),
-                     f"Kalibreren ({note_name(self.settings.low_hz)} tot "
+                     f"Calibrate ({note_name(self.settings.low_hz)} to "
                      f"{note_name(self.settings.high_hz)})", self.calibrate, size=18)
-        self._button((left + 302, y + 144, 174, 40), "Standaard", self._reset, size=18)
+        self._button((left + 302, y + 144, 174, 40), "Defaults", self._reset, size=18)
 
     def _reset(self):
         self.settings.reset_game()
         self.save()
 
     def _level_meter(self, x, y, width=476):
-        """Volumebalk; het streepje is de drempel waarboven je gehoord wordt."""
+        """Level bar; the red mark is the threshold above which you are heard."""
         s = self.screen
 
         def place(db):
@@ -412,8 +412,8 @@ class App:
         if level:
             pygame.draw.rect(s, TEAL if loud else MUTED, (x, y, level, 12), border_radius=6)
         pygame.draw.rect(s, CORAL, (x + place(self.settings.gate_db) - 2, y - 5, 4, 22))
-        hint = "Toon herkend" if self.reading.hz else (
-            "Geluid, maar geen duidelijke toon" if loud else "Stil (onder de rode drempel)")
+        hint = "Note detected" if self.reading.hz else (
+            "Sound, but no clear note" if loud else "Silent (below the red mark)")
         self.text(s, hint, 16, MUTED, (x, y + 18), bold=False)
 
     def _draw_calibrate(self):
@@ -422,9 +422,9 @@ class App:
         card.center = (WIDTH // 2, GROUND // 2 + 20)
         self._panel(card)
         cx, s = card.centerx, self.screen
-        self.text(s, f"Stem kalibreren, stap {cal.step + 1} van 2", 20, MUTED,
+        self.text(s, f"Calibrate your voice, step {cal.step + 1} of 2", 20, MUTED,
                   (cx, card.y + 40), "center")
-        title = ("Zing je laagste prettige toon", "Zing je hoogste prettige toon")[cal.step]
+        title = ("Sing your lowest comfortable note", "Sing your highest comfortable note")[cal.step]
         self.text(s, title, 38, INK, (cx, card.y + 88), "center")
         hz = self.reading.hz
         self.text(s, f"{note_name(hz)}  {hz:.0f} Hz" if hz else "...", 60, CORAL,
@@ -435,11 +435,11 @@ class App:
         if done:
             pygame.draw.rect(s, BRASS, (bar.x, bar.y, done, bar.height), border_radius=12)
         pygame.draw.rect(s, INK, bar, 3, border_radius=12)
-        hint = cal.message or ("Houd de toon aan tot de balk vol is." if cal.armed
-                               else "Wees even stil...")
+        hint = cal.message or ("Hold the note until the bar is full." if cal.armed
+                               else "Stay quiet for a moment...")
         self.text(s, hint, 20, CORAL if cal.message else INK, (cx, card.y + 274), "center")
         self._level_meter(bar.x, card.y + 308)
-        self._button((card.x + 112, card.y + 372, 230, 48), "Overslaan",
+        self._button((card.x + 112, card.y + 372, 230, 48), "Skip",
                      self.skip_calibration, size=19)
         self._button((card.x + 358, card.y + 372, 230, 48), "Menu",
                      lambda: self.go("menu"), size=19)
@@ -453,7 +453,7 @@ class App:
         self.screen.set_clip(pygame.Rect(bar.x, bar.y, bar.width - 186, bar.height))
         self.text(self.screen, message, 18, PAPER, (bar.x + 20, bar.centery), "midleft")
         self.screen.set_clip(old)
-        self._button((bar.right - 176, bar.y + 8, 166, 40), "Opnieuw zoeken",
+        self._button((bar.right - 176, bar.y + 8, 166, 40), "Search again",
                      self.retry_microphone, True, size=17)
 
 

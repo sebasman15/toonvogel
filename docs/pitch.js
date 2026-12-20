@@ -1,4 +1,4 @@
-// Microfoon uitlezen en de toonhoogte van een stem bepalen (zelfde methode als audio.py).
+// Reads the microphone and finds the pitch of a voice (same method as audio.py).
 export const MIN_HZ = 60;
 export const MAX_HZ = 2500;
 const WINDOW_SECONDS = 0.046;
@@ -10,13 +10,13 @@ export function noteName(hz) {
   return NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
 }
 
-// 0 = laagste toon, 1 = hoogste toon; logaritmisch, zoals je oor hoort.
+// 0 = lowest note, 1 = highest note; logarithmic, the way ears hear.
 export function pitchToHeight(hz, low, high) {
   return Math.min(1, Math.max(0, Math.log(hz / low) / Math.log(high / low)));
 }
 
-// McLeod Pitch Method: genormaliseerde autocorrelatie, waarna de eerste piek wint
-// die bijna zo hoog is als de hoogste. Dat voorkomt octaaffouten.
+// McLeod Pitch Method: normalised autocorrelation, then the first peak that is
+// almost as high as the highest one wins. That prevents octave errors.
 export function detectPitch(samples, rate) {
   const n = samples.length;
   let mean = 0;
@@ -40,7 +40,7 @@ export function detectPitch(samples, rate) {
     nsdf[lag] = (2 * sum) / Math.max(norm, 1e-12);
   }
 
-  // De piek rond lag 0 overslaan: begin pas na de eerste nuldoorgang.
+  // Skip the peak around lag 0: start after the first zero crossing.
   let start = nsdf.findIndex((v) => v <= 0);
   if (start < 0) return null;
   start = Math.max(start, Math.floor(rate / MAX_HZ), 1);
@@ -62,7 +62,7 @@ export function detectPitch(samples, rate) {
   return hz >= MIN_HZ && hz <= MAX_HZ ? hz : null;
 }
 
-// Meerderheid van de laatste 3 metingen beslist: filtert losse uitschieters.
+// The majority of the last 3 readings decides: filters out stray values.
 export class PitchTracker {
   constructor(rate) {
     this.rate = rate;
@@ -87,18 +87,18 @@ export class Microphone {
     this.ready = false;
   }
 
-  // Moet vanuit een klik worden aangeroepen; browsers eisen dat.
+  // Must be called from a click; browsers require that.
   async open(deviceId = "") {
     this.ready = false;
     this.problem = "";
     if (!navigator.mediaDevices?.getUserMedia) {
-      this.problem = "Deze browser geeft geen toegang tot de microfoon. Open de pagina via https in Chrome, Edge, Firefox of Safari.";
+      this.problem = "This browser does not give access to the microphone. Open the page over https in Chrome, Edge, Firefox or Safari.";
       return false;
     }
     try {
       this.context ??= new (window.AudioContext || window.webkitAudioContext)();
       this.context.resume();
-      // Spraakfilters uit: die zien een lange toon als ruis en halen hem weg.
+      // Speech filters off: they treat a long note as noise and remove it.
       const audio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
       if (deviceId) audio.deviceId = { ideal: deviceId };
       const stream = await navigator.mediaDevices.getUserMedia({ audio });
@@ -107,7 +107,7 @@ export class Microphone {
       this.source = this.context.createMediaStreamSource(stream);
       this.analyser = this.context.createAnalyser();
       this.analyser.fftSize = 4096;
-      const mute = this.context.createGain();   // houdt de keten actief zonder geluid
+      const mute = this.context.createGain();   // keeps the chain running without sound
       mute.gain.value = 0;
       this.source.connect(this.analyser).connect(mute).connect(this.context.destination);
       this.buffer = new Float32Array(this.analyser.fftSize);
@@ -117,17 +117,17 @@ export class Microphone {
       this.deviceId = track.getSettings?.().deviceId ?? "";
       track.onended = () => {
         this.ready = false;
-        this.problem = "De microfoon is losgekoppeld of uitgezet.";
+        this.problem = "The microphone was disconnected or turned off.";
       };
       this.lastSound = performance.now();
       this.ready = true;
       return true;
     } catch (error) {
       this.problem = {
-        NotAllowedError: "De microfoon is geblokkeerd. Sta hem toe via het slotje in de adresbalk en probeer opnieuw.",
-        NotFoundError: "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.",
-        NotReadableError: "De microfoon is bezet door een ander programma.",
-      }[error.name] ?? `De microfoon kon niet starten (${error.name}).`;
+        NotAllowedError: "The microphone is blocked. Allow it in your browser's site settings and try again.",
+        NotFoundError: "No microphone found. Connect one and try again.",
+        NotReadableError: "The microphone is in use by another program.",
+      }[error.name] ?? `The microphone could not start (${error.name}).`;
       return false;
     }
   }
@@ -157,7 +157,7 @@ export class Microphone {
     const now = performance.now();
     if (this.reading.level > -99) this.lastSound = now;
     this.problem = now - this.lastSound > 3000
-      ? "Er komt geen geluid binnen. Is de microfoon gedempt?" : "";
+      ? "No sound is coming in. Is the microphone muted?" : "";
     return this.reading;
   }
 }

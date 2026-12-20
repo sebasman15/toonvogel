@@ -1,18 +1,18 @@
-"""Instellingen met grenzen, opgeslagen in settings.json."""
+"""Settings with limits, stored in settings.json."""
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 PATH = Path(__file__).with_name("settings.json")
 
-# naam: (minimum, maximum)
+# name: (minimum, maximum)
 LIMITS = {
-    "spacing": (140, 700),      # vrije ruimte tussen twee balken, px
-    "gap": (120, 400),          # verticale opening in een balk, px
-    "variation": (0, 100),      # hoeveel de openingen in hoogte verschillen, %
-    "speed": (100, 420),        # px per seconde
-    "response": (10, 100),      # hoe direct de vogel je toon volgt, %
-    "sensitivity": (0, 100),    # microfoongevoeligheid, %
+    "spacing": (140, 700),      # free space between two pipes, px
+    "gap": (120, 400),          # vertical opening in a pipe, px
+    "variation": (0, 100),      # how much the gaps differ in height, %
+    "speed": (100, 420),        # px per second
+    "response": (10, 100),      # how directly the bird follows your note, %
+    "sensitivity": (0, 100),    # microphone sensitivity, %
     "low_hz": (60, 2000),
     "high_hz": (75, 2500),
 }
@@ -26,7 +26,7 @@ class Settings:
     speed: float = 190
     response: float = 65
     sensitivity: float = 50
-    sink: bool = True           # zakken bij stilte (anders blijven zweven)
+    sink: bool = True           # sink when silent (otherwise hover)
     low_hz: float = 120
     high_hz: float = 420
     calibrated: bool = False
@@ -39,7 +39,7 @@ class Settings:
 
     @property
     def level_key(self):
-        """Records gelden per moeilijkheid: een groter gat is geen eerlijk record."""
+        """Best scores are per difficulty: a wider gap is not a fair record."""
         return "-".join(str(round(v)) for v in
                         (self.spacing, self.gap, self.variation, self.speed))
 
@@ -53,7 +53,7 @@ class Settings:
         try:
             path.write_text(json.dumps(asdict(self), indent=2), encoding="utf-8")
         except OSError as exc:
-            print(f"Instellingen niet opgeslagen: {exc}")
+            print(f"Settings not saved: {exc}")
 
     @classmethod
     def load(cls, path=PATH):
