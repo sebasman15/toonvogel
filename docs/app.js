@@ -1,7 +1,7 @@
 // Screens, input and the game loop.
-import { Art } from "./art.js";
-import { MAX_HZ, MIN_HZ, Microphone, noteName, pitchToHeight } from "./pitch.js";
-import { Calibration, GAME_DEFAULTS, LIMITS, VoiceHold, World, cleanSettings, gateDb, levelKey } from "./world.js";
+import { Art } from "./art.js?v=2";
+import { MAX_HZ, MIN_HZ, Microphone, noteName, pitchToHeight } from "./pitch.js?v=2";
+import { Calibration, GAME_DEFAULTS, LIMITS, VoiceHold, World, cleanSettings, gateDb, levelKey } from "./world.js?v=2";
 
 const STORE = "toonvogel";
 const SLIDERS = [

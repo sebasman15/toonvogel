@@ -1,6 +1,6 @@
 // All drawing: sky, organ pipes, bird and note ruler.
-import { noteName } from "./pitch.js";
-import { GROUND, HEIGHT, PIPE_WIDTH, heightToY } from "./world.js";
+import { noteName } from "./pitch.js?v=2";
+import { GROUND, HEIGHT, PIPE_WIDTH, heightToY } from "./world.js?v=2";
 
 const INK = "#2b2430", PAPER = "#fcf4e2", CORAL = "#e85448", BRASS = "#dea442";
 const FONT = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Avenir Next", system-ui, sans-serif';

@@ -1,4 +1,5 @@
 // Tests for the web version: node --test
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PitchTracker, detectPitch, noteName, pitchToHeight } from "./docs/pitch.js";
@@ -103,4 +104,13 @@ test("broken saved settings are repaired", () => {
   const clean = cleanSettings({ gap: 9999, speed: "fast", best: 3, sink: "yes" });
   assert.deepEqual(clean, cleanSettings({ gap: 400 }));
   assert.deepEqual(cleanSettings(null), cleanSettings("x"));
+});
+
+test("all web files use the same version number", () => {
+  const read = (name) => readFileSync(new URL(`./docs/${name}`, import.meta.url), "utf8");
+  const text = ["index.html", "app.js", "art.js", "pitch.js", "world.js"].map(read).join("\n");
+  const links = [...text.matchAll(/(?:from |src=|href=)"((?:\.\/)?[\w-]+\.(?:js|css))(\?v=\d+)?"/g)];
+  assert.equal(links.length, 7);
+  assert.equal(new Set(links.map((m) => m[2])).size, 1);
+  assert.ok(links[0][2]);
 });

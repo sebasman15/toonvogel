@@ -24,6 +24,8 @@ The `docs/` folder holds the same game in JavaScript, with no build step or depe
 .venv\Scripts\python -m http.server 8731 --bind 127.0.0.1 --directory docs
 ```
 
+After changing anything in `docs/`, raise every `?v=` number in `index.html`, `app.js` and `art.js` to the same new value. Otherwise browsers may mix old and new files.
+
 Sound is only processed in the browser. Settings and best scores stay on the player's device.
 
 ## Settings
